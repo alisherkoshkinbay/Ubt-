@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ҰБТ Күнде</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#141C38;--card:#222D54;--line:#3B4878;--y:#FFC93C;--t:#45DCC6;--mut:#AFBADF;--r:#FF8A70}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;color:#fff;font-family:Rubik,system-ui,sans-serif}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#app{max-width:460px;margin:auto;min-height:100vh;min-height:100dvh;padding:18px 18px 22px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:23px;font-weight:900}h2{margin:0;font-size:23px;line-height:1.25}
+p{margin:0;line-height:1.45}.mut{color:var(--mut)}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.chip{display:flex;gap:6px;align-items:center;background:var(--card);border-radius:14px;padding:9px 12px;font-weight:700;font-size:15px;white-space:nowrap}
+.bar{flex:1;height:12px;border-radius:9px;background:var(--card);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .4s}
+.main{width:100%;min-height:58px;border:0;border-radius:18px;background:var(--y);color:var(--bg);font-size:19px;font-weight:700;box-shadow:0 5px 0 #C8921A;flex-shrink:0}
+.main:active{transform:translateY(4px);box-shadow:0 1px 0 #C8921A}
+.x{width:44px;height:44px;border:0;border-radius:14px;background:var(--card);font-size:24px;line-height:1;flex-shrink:0}
+.map{position:relative;width:350px;height:545px;margin:0 auto;flex-shrink:0}
+.node{position:absolute;width:70px;height:70px;border:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card);box-shadow:0 5px 0 #0D1329;font-size:28px;font-weight:900}
+.node.done{background:var(--y);color:var(--bg);box-shadow:0 5px 0 #C8921A}
+.node.now{background:var(--t);color:var(--bg);box-shadow:0 5px 0 #1E9C8B,0 0 0 8px #28506A}
+.lab{position:absolute;white-space:nowrap;font-weight:700;font-size:17px}.lab small{display:block;font-weight:400;font-size:14px;color:var(--mut);margin-top:2px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto}
+nav button{border:0;background:none;min-height:44px;font-size:15px;font-weight:500;color:var(--mut)}nav .on{color:var(--y)}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{width:100%;min-height:58px;display:flex;align-items:center;gap:14px;padding:10px 14px;text-align:left;border:2px solid var(--line);border-radius:18px;background:var(--card);font-size:17px;font-weight:500}
+.opt b{width:34px;height:34px;border-radius:10px;background:var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.opt.ok{border-color:var(--t);background:#1C4F58}.opt.ok b{background:var(--t);color:var(--bg)}
+.opt.no{border-color:var(--r);background:#4A2E44;animation:sh .3s}.opt.no b{background:var(--r);color:var(--bg)}
+.why{margin:auto -18px -22px;padding:22px 18px 26px;background:var(--card);border-radius:28px 28px 0 0;display:flex;flex-direction:column;gap:12px;font-size:17px;animation:up .25s}
+.why strong{font-size:22px;font-weight:900}
+.boss{position:relative;background:#2B3A72;border-radius:24px;padding:10px;text-align:center;height:190px}.boss svg{height:170px}
+.hit svg{animation:sh .35s}.dmg{position:absolute;right:24px;top:18px;font-size:32px;font-weight:900;color:var(--y);animation:up .3s}
+.item{background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}.mid h1{font-size:30px}.mid svg{height:190px;margin:auto}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes up{from{transform:translateY(24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* СҰРАҚТАР: [сұрақ, [ДҰРЫС жауап, қате, қате, қате], түсіндірме]. Дұрысы әрқашан бірінші, бот өзі араластырады. */
+const LEVELS=[
+{id:'sak',name:'Сақтар',q:[
+['Сақтар шамамен қай кезеңде өмір сүрді?',['Б.з.б. VIII–III ғасырлар','Б.з.б. XX–XV ғасырлар','Б.з. V–VIII ғасырлар','Б.з. X–XII ғасырлар'],'Сақтар – ерте темір дәуірінің көшпелілері. Олардан кейін бұл жерде үйсіндер мен қаңлылар күшейді.'],
+['Парсы жазбаларында сақтардың неше тобы аталады?',['Үш','Екі','Бес','Жеті'],'Үшеуі: хаумаварга, тиграхауда және парадарайя.'],
+['«Тиграхауда» деген атау нені білдіреді?',['Шошақ бөрікті сақтар','Теңіздің арғы бетіндегі сақтар','Алтын киімді сақтар','Жылқы баққан сақтар'],'Парсылар оларды бас киіміне қарап атаған. Алтын адамның биік бөркін елестет, бірден есте қалады.'],
+['«Парадарайя» қай сақтарды білдіреді?',['Теңіздің арғы бетіндегілер','Шошақ бөріктілер','Тауда тұратындар','Егін егетіндер'],'«Дарайя» – парсыша теңіз. «Дария» сөзімен ұқсастығын есте сақта.'],
+['Есік қорғанындағы «Алтын адам» қай жылы табылды?',['1969 жылы','1936 жылы','1991 жылы','2001 жылы'],'Қазба 1969–1970 жылдары жүрді. Адам Айға қонған жылы біз Алтын адамды таптық.'],
+['Есік қорғанындағы қазбаны қай археолог басқарды?',['Кемел Ақышев','Әлкей Марғұлан','Қаныш Сәтбаев','Шоқан Уәлиханов'],'Кемел Ақышев – Қазақстан археологиясының негізін қалаушылардың бірі. Марғұлан Бегазы-Дәндібай мәдениетін зерттеген.'],
+['Есік қорғаны қай қалаға жақын орналасқан?',['Алматы','Ақтөбе','Павлодар','Атырау'],'Қорған Алматының шығысында, шамамен 50 шақырым жерде.'],
+['Аңыз бойынша массагеттердің қай билеушісі парсы патшасы Кирді жеңді?',['Томирис','Зарина','Бопай','Клеопатра'],'Бұл оқиғаны Геродот жазып қалдырған. Томирис ұлының кегін алған.'],
+['Массагеттермен соғыста қаза тапқан парсы патшасы кім?',['II Кир','I Дарий','Ксеркс','Александр Македонский'],'II Кир б.з.б. 530 жылы қаза тапты. I Дарий сақтарға одан кейін жорық жасады.'],
+['I Дарийдің әскерін шөлге адастырып апарған сақ кім?',['Шырақ','Мөде','Аттила','Білге'],'Шырақ жауды өзіне сендіріп, сусыз шөлге бастап апарған. Бұл аңызды Полиен жеткізген.'],
+['Сақ өнеріне тән стиль қалай аталады?',['Аң стилі','Готика','Барокко','Геометриялық стиль'],'Барыс, бұғы, арқар, самұрық: сақ шебері бәрін алтынға түсірген.'],
+['Сақтар мен скифтер туралы «Тарих» еңбегін жазған грек кім?',['Геродот','Гомер','Аристотель','Платон'],'Геродотты «тарихтың атасы» дейді. Томирис туралы әңгіме де содан.'],
+['Сақтардың негізгі шаруашылығы қандай болды?',['Мал шаруашылығы','Балық аулау','Теңіз саудасы','Бау-бақша өсіру'],'Олар негізінен жылқы мен қой бақты. Егіншілік те болған, бірақ негізгісі емес.'],
+['Сақтар қай дәуірде өмір сүрді?',['Ерте темір дәуірі','Тас дәуірі','Мыс-тас дәуірі','Орта ғасыр'],'Қола дәуірінің андроновтықтарынан кейін темір заманы келді, ал онда сақтар өмір сүрді.'],
+['Сақ жауынгерінің «акинагы» деген не?',['Қысқа семсер','Бас киім','Ат әбзелі','Қалқан'],'Акинак – белге тағатын қысқа темір семсер. Алтын адамның қасында да болған.'],
+['Есік қорғанынан табылған қай заттың бетінде жазу бар?',['Күміс тостаған','Алтын сақина','Темір семсер','Қыш құмыра'],'Жазудың мағынасы әлі толық анықталған жоқ. Мүмкін, оны сен оқырсың.'],
+['Берел қорғандары қай облыста орналасқан?',['Шығыс Қазақстан','Маңғыстау','Қостанай','Қызылорда'],'Берел – Алтайда, Катонқарағай өңірінде.'],
+['Берел қорғанындағы аттар неге жақсы сақталған?',['Жер асты мұз болып қатқан','Бал құйылған','Құм басқан','Тұзға көмілген'],'Қорғанның астында тоң қабаты пайда болған. Табиғи тоңазытқыш деуге болады.'],
+['Бесшатыр қорғандары қай өзеннің аңғарында?',['Іле','Ертіс','Жайық','Есіл'],'Бесшатыр – Іле өзенінің оң жағында, «Алтынемел» ұлттық паркінде.'],
+['Шілікті қорғандары қай өңірде орналасқан?',['Зайсан өңірі','Сыр бойы','Маңғыстау түбегі','Торғай даласы'],'Шілікті – Шығыс Қазақстанда, Зайсан маңында. Одан алтын бұғылар мен барыстар табылған.']
+]},
+{id:'gun',name:'Ғұндар',q:[]},{id:'tur',name:'Түркілер',q:[]},{id:'han',name:'Қазақ хандығы',q:[]},{id:'tau',name:'Тәуелсіздік',q:[]}];
+const SUBJ=['Математикалық сауаттылық','Оқу сауаттылығы','Бейіндік пәндер'];
+const HITS=10;
+
+const tg=window.Telegram&&window.Telegram.WebApp,$=document.getElementById('app'),KEY='ubt1';
+let S={m:{},w:[],streak:0,last:'',skip:'',boss:0,ts:0};
+const cloud=()=>tg&&tg.initData&&tg.isVersionAtLeast&&tg.isVersionAtLeast('6.9')&&tg.CloudStorage;
+function merge(s){try{const o=JSON.parse(s);if(o&&o.ts>S.ts)S=Object.assign(S,o)}catch(e){}}
+function save(){S.ts=Date.now();const s=JSON.stringify(S);try{localStorage.setItem(KEY,s)}catch(e){}try{const c=cloud();c&&c.setItem(KEY,s)}catch(e){}}
+const buzz=t=>{try{tg&&tg.initData&&tg.HapticFeedback.notificationOccurred(t)}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const day=d=>{const x=new Date();x.setDate(x.getDate()+d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+/* Серия: аптасына 1 күн өткізіп алуға болады */
+const canSkip=()=>S.last===day(-2)&&(!S.skip||S.skip<=day(-7));
+const streak=()=>S.last===day(0)||S.last===day(-1)||canSkip()?S.streak:0;
+function touch(){if(S.last===day(0))return;if(S.last===day(-1))S.streak++;else if(canSkip()){S.streak++;S.skip=day(0)}else S.streak=1;S.last=day(0)}
+const got=l=>(S.m[l.id]||[]).length,full=l=>l.q.length>0&&got(l)>=l.q.length;
+const find=k=>{const[a,b]=k.split(':');return LEVELS.find(l=>l.id===a).q[+b]};
+
+const BOSS='<svg role="img" aria-label="Тас Балбал" viewBox="0 0 200 230"><ellipse cx="100" cy="218" rx="88" ry="10" fill="#0D1329"/><path d="M42 216V112c0-14 6-22 14-27C50 40 70 10 100 10s50 30 44 75c8 5 14 13 14 27v104z" fill="#8E9BC4"/><path d="M144 85c8 5 14 13 14 27v104h-26V30c10 13 15 32 12 55z" fill="#6E7BA6"/><g stroke="#141C38" fill="none" stroke-linecap="round" stroke-width="6"><path d="M66 52l28 9M134 52l-28 9M100 64v20h-8M76 98c10-8 18-7 24-2 6-5 14-6 24 2M54 140c12 18 24 22 38 22M146 140c-12 18-24 22-38 22"/></g><circle cx="80" cy="68" r="7" fill="#FFC93C"/><circle cx="120" cy="68" r="7" fill="#FFC93C"/><path d="M86 150h28l-5 26H91z" fill="#45DCC6"/></svg>';
+const ic=p=>'<svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const CHECK=ic('<path d="M5 12.5l4.500 4.500L19 7.500"/>'),LOCK=ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>');
+const FIRE='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFC93C"><path d="M13 2c1 4 6 6.500 6 12a7 7 0 0 1-14 0c0-3 1.500-4.500 3-6 .3 2 1 3 2 3.500C10 8 10.500 5 13 2z"/></svg>';
+const heart=f=>'<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="'+(f?'#FF8A70':'#3B4878')+'"><path d="M12 21C5 15.500 2.500 12 2.500 8.500A5 5 0 0 1 12 6.500a5 5 0 0 1 9.500 2C21.500 12 19 15.500 12 21z"/></svg>';
+const on=(s,f)=>{const e=$.querySelector(s);if(e)e.onclick=f};
+const draw=h=>{$.innerHTML=h;scrollTo(0,0)};
+const nav=n=>'<nav>'+['Карта','Қателерім','Пәндер'].map((t,i)=>'<button data-n="'+i+'" class="'+(i===n?'on':'')+'">'+t+'</button>').join('')+'</nav>';
+const bindNav=()=>$.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>[home,errs,subj][+b.dataset.n]());
+
+function home(){
+  const P=[[90,490],[232,400],[120,308],[262,216],[120,124],[262,40]];
+  const cur=LEVELS.findIndex(l=>!full(l)),ready=full(LEVELS[0]),playable=cur>=0&&LEVELS[cur].q.length;
+  let h='',p='';
+  P.forEach((a,i)=>{const b=P[i+1];if(b){const m=(a[1]+b[1])/2,d=full(LEVELS[i]);p+='<path d="M'+a[0]+' '+a[1]+'C'+a[0]+' '+m+' '+b[0]+' '+m+' '+b[0]+' '+b[1]+'" fill="none" stroke-width="10" stroke-linecap="round" stroke="'+(d?'#FFC93C':'#3B4878')+'"'+(d?'':' stroke-dasharray="2 20"')+'/>'}
+    const L=LEVELS[i],d=L?full(L):S.boss>0,n=L?i===cur&&L.q.length:ready&&!S.boss;
+    const sub=L?(L.q.length?got(L)+'/'+L.q.length:'жақында'):(S.boss?S.boss+' рет жеңдің':ready?'дайын, шайқасқа!':'алдымен 1-деңгей');
+    h+='<button class="node '+(d?'done':n?'now':'')+'" data-l="'+i+'" aria-label="'+(L?L.name:'Босс')+'" style="left:'+(a[0]-35)+'px;top:'+(a[1]-35)+'px">'+(L?(d?CHECK:n?i+1:LOCK):BOSS.replace('<svg ','<svg height="54" '))+'</button>';
+    const left=i===3||i===5;h+='<div class="lab" style="top:'+(a[1]-21)+'px;'+(left?'text-align:right;right:'+(350-a[0]+49):'left:'+(a[0]+49))+'px">'+(L?L.name:'Босс')+'<small>'+sub+'</small></div>'});
+  const tot=LEVELS.reduce((s,l)=>s+got(l),0);
+  draw('<div class="row"><h1>Қазақстан тарихы</h1><div class="chip">'+FIRE+streak()+' күн</div></div><div class="row mut"><div class="bar"><i style="background:var(--y);width:'+tot+'%"></i></div>'+tot+'/100 сұрақ</div><div class="map"><svg aria-hidden="true" width="350" height="545" style="position:absolute;inset:0">'+p+'</svg>'+h+'</div><button class="main">'+(playable?(got(LEVELS[cur])?'Жалғастыру':'Бастау'):'Босспен шайқасу')+'</button>'+nav(0));
+  bindNav();
+  const go=()=>playable?level(LEVELS[cur]):boss();on('.main',go);
+  $.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const i=+b.dataset.l,L=LEVELS[i];
+    if(!L)return ready?boss():msg('Босс әлі ұйықтап жатыр','Оны ояту үшін 1-деңгейдің 20 сұрағын түгел дұрыс жауапта.');
+    if(!L.q.length)return msg(L.name,'Бұл деңгей жақында ашылады.');
+    if(full(L))return run(L.name,L.q.map((_,j)=>L.id+':'+j),'rep');level(L)});
+}
+function msg(t,d,b){draw('<div class="mid">'+BOSS+'<h1>'+t+'</h1><p class="mut">'+d+'</p></div><button class="main">'+(b||'Картаға қайту')+'</button>');on('.main',home)}
+const level=L=>run(L.name,L.q.map((_,j)=>j).filter(j=>!(S.m[L.id]||[]).includes(j)).map(j=>L.id+':'+j),'lvl',L);
+function optsHTML(q){const o=shuf(q[1]);return{o,h:'<div class="opts">'+o.map((t,i)=>'<button class="opt" data-o="'+i+'"><b>'+'ABCD'[i]+'</b><span>'+t+'</span></button>').join('')+'</div>'}}
+function answer(q,o,cb){$.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=o[+b.dataset.o]===q[1][0];
+  $.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(o[+x.dataset.o]===q[1][0])x.classList.add('ok')});if(!ok)b.classList.add('no');buzz(ok?'success':'error');touch();cb(ok)})}
+function why(ok,q,next,extra,label){const d=document.createElement('div');d.className='why';d.setAttribute('role','status');
+  d.innerHTML='<strong style="color:var('+(ok?'--t':'--y')+')">'+(ok?['Дәл солай!','Мықты!','Дұрыс!'][Math.random()*3|0]:['Аз-ақ қалды!','Оқасы жоқ!','Енді есте қалады!'][Math.random()*3|0])+'</strong><p>'+(ok?'':'Дұрысы: <b>'+q[1][0]+'</b>. ')+q[2]+'</p>'+(extra?'<p class="mut" style="font-size:15px">'+extra+'</p>':'')+'<button class="main">'+(label||'Келесі')+'</button>';
+  $.appendChild(d);d.querySelector('.main').onclick=next;d.scrollIntoView({block:'end',behavior:'smooth'})}
+function run(name,keys,mode,L){
+  let Q=shuf(keys),total=mode==='lvl'?L.q.length:keys.length,done=total-keys.length;
+  (function step(){
+    if(!Q.length){if(mode==='lvl')return msg('Деңгей өтілді!',total+' сұрақтың бәріне дұрыс жауап бердің. Енді Тас Балбалмен шайқасуға болады.');return msg('Жарайсың!','Барлығын қайталап шықтың.')}
+    const k=Q[0],q=find(k),a=optsHTML(q);
+    draw('<div class="row"><button class="x" aria-label="Картаға қайту">×</button><div class="bar"><i style="background:var(--t);width:'+done/total*100+'%"></i></div><b>'+done+'/'+total+'</b></div><p style="color:var(--t);font-weight:700">'+name+'</p><h2>'+q[0]+'</h2>'+a.h);
+    on('.x',home);
+    answer(q,a.o,ok=>{Q.shift();
+      if(ok){done++;if(mode==='lvl')(S.m[L.id]=S.m[L.id]||[]).push(+k.split(':')[1]);if(mode==='err')S.w=S.w.filter(x=>x!==k)}
+      else{Q.push(k);if(!S.w.includes(k))S.w.push(k)}
+      save();why(ok,q,step,ok?'':'Бұл сұрақ қайта келеді.')});
+  })();
+}
+function boss(){
+  let hp=HITS,life=3,Q=shuf(LEVELS.flatMap(l=>full(l)?l.q.map((_,j)=>l.id+':'+j):[]));
+  (function step(){
+    if(hp<=0){S.boss++;save();return msg('Тас Балбал құлады!','Сен жеңдің! Қалған жаның: '+life+'.')}
+    if(life<=0)return msg('Бұл жолы Балбал жеңді','Қателерің «Қателерім» бөлімінде тұр. Қайталап алып, қайта кел!');
+    const k=Q.shift(),q=find(k),a=optsHTML(q);
+    draw('<div class="row"><button class="x" aria-label="Шайқастан шығу">×</button><h1 style="flex:1">Тас Балбал</h1><div style="display:flex;gap:5px" role="img" aria-label="Қалған жан: '+life+'">'+[0,1,2].map(i=>heart(i<life)).join('')+'</div></div><div class="row"><div class="bar" style="height:16px"><i id="hp" style="background:var(--r);width:'+hp/HITS*100+'%"></i></div><b id="ht">'+hp*10+'%</b></div><div class="boss">'+BOSS+'</div><h2 style="font-size:20px">'+q[0]+'</h2>'+a.h);
+    on('.x',home);
+    answer(q,a.o,ok=>{if(ok){hp--;const b=$.querySelector('.boss');b.classList.add('hit');b.insertAdjacentHTML('beforeend','<div class="dmg">−10</div>');$.querySelector('#hp').style.width=hp*10+'%';$.querySelector('#ht').textContent=hp*10+'%'}
+      else{life--;if(!S.w.includes(k))S.w.push(k)}
+      save();why(ok,q,step,ok?'':'Бір жаныңнан айырылдың.')});
+  })();
+}
+function errs(){
+  draw('<h1>Қателерім</h1>'+(S.w.length?'<p class="mut">Дұрыс жауап берсең, сұрақ осы жерден кетеді.</p><button class="main">Қатемен жұмыс: '+S.w.length+' сұрақ</button>'+S.w.map(k=>'<div class="item"><p>'+find(k)[0]+'</p></div>').join(''):'<div class="mid"><h1>Қате жоқ</h1><p class="mut">Қате жіберген сұрақтарың осында жиналады.</p></div>')+nav(1));
+  bindNav();on('.main',()=>run('Қатемен жұмыс',S.w.slice(),'err'));
+}
+function subj(){
+  draw('<h1>Пәндер</h1><button class="item" id="h" style="border:2px solid var(--t);text-align:left;font-size:17px"><b>Қазақстан тарихы</b><span class="mut">Ашық</span></button>'+SUBJ.map(s=>'<div class="item"><b>'+s+'</b><span class="mut">Жақында</span></div>').join('')+nav(2));
+  bindNav();on('#h',home);
+}
+try{merge(localStorage.getItem(KEY))}catch(e){}
+home();
+if(tg&&tg.initData){try{tg.ready();tg.expand();tg.isVersionAtLeast('6.1')&&(tg.setHeaderColor('#141C38'),tg.setBackgroundColor('#141C38'));tg.isVersionAtLeast('7.7')&&tg.disableVerticalSwipes();
+  const c=cloud();c&&c.getItem(KEY,(e,v)=>{if(!e&&v){const t=S.ts;merge(v);if(S.ts!==t&&$.querySelector('.map'))home()}})}catch(e){}}
+</script>
+</body>
+</html>
